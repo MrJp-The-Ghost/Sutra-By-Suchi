@@ -1,0 +1,17 @@
+{
+  "name": "Sutra by Suchi Boutique Suite",
+  "short_name": "Sutra",
+  "description": "Premium Boutique Billing & Stitching Tracker",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#4A101A",
+  "theme_color": "#6A1B29",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

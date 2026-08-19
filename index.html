@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sutra by Suchi - Premium Boutique Billing & Orders</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script>
+        window.onerror = function(message, source, lineno, colno, error) {
+            // Ignore generic script loading and CORS CDN errors (e.g. when offline or using adblockers)
+            if (lineno === 0 || message === "Script error.") {
+                return true; 
+            }
+            alert("Application Error Detected:\n\n" + message + "\n\nLine: " + lineno + "\nFile: " + source);
+            return false;
+        };
+    </script>
+</head>
+<body>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside>
+        <div class="brand-section">
+            <div class="brand-logo-container" style="overflow: hidden;">
+                <img src="logo.jpg" alt="Sutra Logo" style="width: 100%; height: 100%; object-fit: cover; object-position: center 20%;">
+            </div>
+            <h1 class="brand-title">Sutra</h1>
+            <p class="brand-subtitle">By Suchi</p>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li class="menu-item">
+                <a class="menu-link active" data-tab="dashboard-tab">
+                    <!-- Dashboard icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" data-tab="billing-tab">
+                    <!-- Billing Form icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>Create Bill / POS</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" data-tab="orders-tab">
+                    <!-- Scissors / Sewing Tracker icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line></svg>
+                    <span>Stitching Board</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" data-tab="customers-tab">
+                    <!-- Customers icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <span>Customers Directory</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" data-tab="catalog-tab">
+                    <!-- Service Catalog / Price list icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+                    <span>Rates & Fabric Catalog</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" data-tab="history-tab">
+                    <!-- History / Book icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <span>History & Reports</span>
+                </a>
+            </li>
+            <li class="menu-item">
+                <a class="menu-link" data-tab="settings-tab">
+                    <!-- Settings icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span>Store Settings</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <p>&copy; 2026 Sutra Premium</p>
+            <p style="font-size: 0.55rem; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px;">from our threads to your style</p>
+        </div>
+    </aside>
+
+    <!-- MAIN APP CANVAS -->
+    <main>
+        
+        <!-- TOP NAVIGATION BAR -->
+        <header class="top-nav">
+            <div>
+                <h2 class="page-title" id="page-display-title">Dashboard Overview</h2>
+            </div>
+            <div class="quick-actions">
+                <button class="btn btn-primary" id="btn-quick-bill">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>New Bill</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== 1. DASHBOARD TAB ==================== -->
+        <section id="dashboard-tab" class="tab-content active">
+            <!-- KPI cards row -->
+            <div class="kpi-container">
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <h3>Total Sales</h3>
+                        <p class="kpi-value" id="kpi-sales">₹0</p>
+                    </div>
+                    <div class="kpi-icon-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <h3>Stitching Orders</h3>
+                        <p class="kpi-value" id="kpi-active-orders">0</p>
+                    </div>
+                    <div class="kpi-icon-wrapper">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line></svg>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <h3>Pending Dues</h3>
+                        <p class="kpi-value" id="kpi-dues" style="color: var(--color-danger)">₹0</p>
+                    </div>
+                    <div class="kpi-icon-wrapper" style="background-color: rgba(178,78,78,0.1); color: var(--color-danger)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </div>
+                </div>
+            </div> <!-- Closing kpi-container -->
+
+            <!-- Two column layout -->
+            <div class="dashboard-grid">
+                <!-- Recent Billing Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                            <span>Recent Invoices</span>
+                        </h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bill No</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Payment</th>
+                                    <th>Tailoring Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-recent-invoices-tbody">
+                                <!-- Populated dynamically by app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Stitching priority schedule -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                            <span>Urgent Deliveries</span>
+                        </h3>
+                    </div>
+                    <ul class="mini-order-list" id="dashboard-urgent-orders-list">
+                        <!-- Populated dynamically by app.js -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== 2. POS / BILLING TAB ==================== -->
+        <section id="billing-tab" class="tab-content">
+            <div class="billing-grid">
+                
+                <!-- Left: Client profile & custom tailoring details -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            <span>Customer Profile & Measurements</span>
+                        </h3>
+                    </div>
+                    
+                    <form id="billing-customer-form">
+                        <div class="form-row">
+                            <div class="form-group autocomplete-container">
+                                <label for="bill-cust-phone">Mobile Number*</label>
+                                <input type="tel" id="bill-cust-phone" class="form-control" placeholder="10-digit number" required autocomplete="off">
+                                <ul class="autocomplete-suggestions" id="phone-suggestions" style="display: none;"></ul>
+                            </div>
+                            <div class="form-group">
+                                <label for="bill-cust-name">Customer Name*</label>
+                                <input type="text" id="bill-cust-name" class="form-control" placeholder="Full name" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="bill-cust-email">Email Address</label>
+                                <input type="email" id="bill-cust-email" class="form-control" placeholder="name@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="bill-cust-address">Address</label>
+                                <input type="text" id="bill-cust-address" class="form-control" placeholder="Delivery/Billing address">
+                            </div>
+                        </div>
+
+                        <!-- Tailoring Delivery Timeline -->
+                        <div class="card-title" style="margin: 20px 0 10px 0; font-size: 0.95rem;">
+                            <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            <span>Timeline Details</span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="bill-delivery-date">Expected Delivery Date</label>
+                                <input type="date" id="bill-delivery-date" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Tailoring measurements checklist (in inches) -->
+                        <div class="card-title" style="margin: 20px 0 10px 0; font-size: 0.95rem;">
+                            <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><line x1="2" y1="12" x2="22" y2="12"></line><line x1="12" y1="2" x2="12" y2="22"></line></svg>
+                            <span>Body Measurements (Inches ")</span>
+                        </div>
+                        <div class="measurements-grid">
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-chest">Chest/Bust</label>
+                                <input type="number" step="0.25" id="meas-chest" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-waist">Waist</label>
+                                <input type="number" step="0.25" id="meas-waist" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-hips">Hips</label>
+                                <input type="number" step="0.25" id="meas-hips" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-shoulder">Shoulder</label>
+                                <input type="number" step="0.25" id="meas-shoulder" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-sleeve-length">Sleeve L.</label>
+                                <input type="number" step="0.25" id="meas-sleeve-length" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-sleeve-round">Sleeve Rd.</label>
+                                <input type="number" step="0.25" id="meas-sleeve-round" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-front-neck">Front Neck</label>
+                                <input type="number" step="0.25" id="meas-front-neck" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-back-neck">Back Neck</label>
+                                <input type="number" step="0.25" id="meas-back-neck" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-len-kurti">Kurti Length</label>
+                                <input type="number" step="0.25" id="meas-len-kurti" class="form-control" placeholder='0.0"'>
+                            </div>
+                            <div class="measurement-input-wrapper">
+                                <label for="meas-len-pants">Pants Length</label>
+                                <input type="number" step="0.25" id="meas-len-pants" class="form-control" placeholder='0.0"'>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label for="bill-notes">Special Instructions / Stitching Notes</label>
+                            <textarea id="bill-notes" rows="2" class="form-control" placeholder="E.g., round neck pattern, lining style, lace placement details..."></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Right: Line Items & Invoice calculations -->
+                <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div class="card-header" style="margin-bottom: 15px;">
+                            <h3 class="card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                                <span>Garments & Services Invoice</span>
+                            </h3>
+                            <span id="bill-invoice-number-display" style="font-weight: 700; color: var(--color-gold); font-size: 1.1rem;">SUTRA-1004</span>
+                        </div>
+
+                        <!-- Header Labels -->
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; margin-bottom: 8px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; color: var(--color-text-muted);">
+                            <span>Description</span>
+                            <span>Type</span>
+                            <span>Rate</span>
+                            <span>Qty</span>
+                            <span></span>
+                        </div>
+
+                        <!-- Invoice Line Items Wrapper -->
+                        <div id="invoice-items-wrapper">
+                            <!-- Injected dynamically -->
+                        </div>
+
+                        <div style="margin-top: 15px;">
+                            <button class="btn btn-secondary btn-light" id="btn-add-invoice-row" style="padding: 6px 14px; font-size: 0.8rem; border-radius: 6px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                Add Custom Row
+                            </button>
+                            <button class="btn btn-secondary btn-light" id="btn-select-catalog-item" style="padding: 6px 14px; font-size: 0.8rem; border-radius: 6px; margin-left: 8px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 12px; height: 12px;"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path></svg>
+                                Add from Catalog
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Totals Calculation Box -->
+                    <div class="totals-panel">
+                        <div class="total-line">
+                            <span>Subtotal</span>
+                            <span id="calc-subtotal">₹0.00</span>
+                        </div>
+                        <div class="total-line" style="border-bottom: none;">
+                            <span>Discount / Deduction (₹)</span>
+                            <input type="number" id="calc-discount-input" value="0" style="width: 80px; text-align: right; border-radius: 4px; padding: 4px; border: 1px solid var(--color-gold-light); background: rgba(255,255,255,0.1); color: white;">
+                        </div>
+                        <div class="total-line">
+                            <span>GST Tax (<span id="calc-tax-rate">5</span>%)</span>
+                            <span id="calc-tax-amount">₹0.00</span>
+                        </div>
+                        <div class="total-line grand-total">
+                            <span>Grand Total</span>
+                            <span id="calc-grandtotal">₹0.00</span>
+                        </div>
+                        <div class="total-line" style="border-bottom: none; margin-bottom: 8px;">
+                            <span>Advance Paid (₹)</span>
+                            <input type="number" id="calc-advance-input" value="0" style="width: 100px; text-align: right; font-weight: 600; border-radius: 4px; padding: 4px; border: 1px solid var(--color-gold); background: rgba(255,255,255,0.15); color: white;">
+                        </div>
+                        <div class="total-line" style="background: rgba(109, 57, 81, 0.2); border-radius: 6px; padding: 8px 12px;">
+                            <span>Balance Due</span>
+                            <span id="calc-balance" style="font-weight: 700; color: var(--color-gold-light);">₹0.00</span>
+                        </div>
+
+                        <!-- Payment method & status -->
+                        <div class="form-row" style="margin-top: 15px; margin-bottom: 0;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="bill-pay-method" style="color: var(--color-gold-light); font-size: 0.75rem;">Payment Mode</label>
+                                <select id="bill-pay-method" class="form-control" style="padding: 6px 12px; font-size: 0.85rem; background: var(--color-primary-dark); color: white; border-color: rgba(250,245,242,0.2)">
+                                    <option value="UPI">UPI (GPay / PhonePe)</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="bill-order-status" style="color: var(--color-gold-light); font-size: 0.75rem;">Tailoring Stage</label>
+                                <select id="bill-order-status" class="form-control" style="padding: 6px 12px; font-size: 0.85rem; background: var(--color-primary-dark); color: white; border-color: rgba(250,245,242,0.2)">
+                                    <option value="Pending">Pending Assignment</option>
+                                    <option value="Cutting">Cutting Phase</option>
+                                    <option value="Stitching">Stitching Phase</option>
+                                    <option value="Trial">Trial Pending</option>
+                                    <option value="Ready">Ready for Delivery</option>
+                                    <option value="Delivered">Delivered & Closed</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Submit actions -->
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <button class="btn btn-gold" id="btn-save-invoice" style="flex: 1; padding: 12px;">
+                                Save Invoice
+                            </button>
+                            <button class="btn btn-primary" id="btn-save-print-invoice" style="flex: 1.2; padding: 12px; border: 1px solid var(--color-gold);">
+                                Save & Print Receipt
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ==================== 3. ORDERS STITCHING BOARD ==================== -->
+        <section id="orders-tab" class="tab-content">
+            <div class="card" style="margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                    <div style="font-size: 0.9rem; color: var(--color-text-muted);">
+                        Drag-and-drop actions simulated below. Click the left/right arrows on cards to progress tailoring orders.
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="order-board-search" class="form-control" placeholder="Search orders by customer or ID" style="padding: 6px 14px; font-size: 0.85rem; width: 250px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kanban Columns Container -->
+            <div class="kanban-board">
+                <!-- Column 1: Pending -->
+                <div class="kanban-column" data-status="Pending">
+                    <div class="kanban-column-header">
+                        <span>Pending</span>
+                        <span class="kanban-count" id="count-Pending">0</span>
+                    </div>
+                    <div class="kanban-list" id="list-Pending">
+                        <!-- Injected -->
+                    </div>
+                </div>
+
+                <!-- Column 2: Cutting -->
+                <div class="kanban-column" data-status="Cutting">
+                    <div class="kanban-column-header">
+                        <span>Cutting</span>
+                        <span class="kanban-count" id="count-Cutting">0</span>
+                    </div>
+                    <div class="kanban-list" id="list-Cutting">
+                        <!-- Injected -->
+                    </div>
+                </div>
+
+                <!-- Column 3: Stitching -->
+                <div class="kanban-column" data-status="Stitching">
+                    <div class="kanban-column-header">
+                        <span>Stitching</span>
+                        <span class="kanban-count" id="count-Stitching">0</span>
+                    </div>
+                    <div class="kanban-list" id="list-Stitching">
+                        <!-- Injected -->
+                    </div>
+                </div>
+
+                <!-- Column 4: Trial -->
+                <div class="kanban-column" data-status="Trial">
+                    <div class="kanban-column-header">
+                        <span>Trial Stage</span>
+                        <span class="kanban-count" id="count-Trial">0</span>
+                    </div>
+                    <div class="kanban-list" id="list-Trial">
+                        <!-- Injected -->
+                    </div>
+                </div>
+
+                <!-- Column 5: Ready -->
+                <div class="kanban-column" data-status="Ready">
+                    <div class="kanban-column-header">
+                        <span>Ready</span>
+                        <span class="kanban-count" id="count-Ready">0</span>
+                    </div>
+                    <div class="kanban-list" id="list-Ready">
+                        <!-- Injected -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== 4. CUSTOMERS DIRECTORY ==================== -->
+        <section id="customers-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header" style="margin-bottom: 20px;">
+                    <h3 class="card-title">Customer Directory & Measurements Vault</h3>
+                    <input type="text" id="customer-search-input" class="form-control" placeholder="Search by name, phone or email..." style="width: 300px; padding: 8px 16px;">
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone Number</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                                <th>Chest</th>
+                                <th>Waist</th>
+                                <th>Hips</th>
+                                <th>Length</th>
+                                <th>Measurements</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-table-tbody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== 5. RATES & CATALOG TAB ==================== -->
+        <section id="catalog-tab" class="tab-content">
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+                
+                <!-- Catalog List -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Services Price List & Fabric Catalog</h3>
+                        <input type="text" id="catalog-search-input" class="form-control" placeholder="Search services..." style="width: 250px; padding: 6px 12px; font-size: 0.85rem;">
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item / Service Name</th>
+                                    <th>Category</th>
+                                    <th>Standard Price</th>
+                                    <th style="text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="catalog-table-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Add Catalog Item Form -->
+                <div class="card" style="height: fit-content;">
+                    <div class="card-header">
+                        <h3 class="card-title">Add New Service / Item</h3>
+                    </div>
+                    <form id="catalog-add-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <input type="hidden" id="catalog-item-id">
+                        <div class="form-group">
+                            <label for="catalog-name">Name / Description</label>
+                            <input type="text" id="catalog-name" class="form-control" placeholder="E.g., Silk Kurti Stitching" required>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label for="catalog-category">Category</label>
+                                <select id="catalog-category" class="form-control">
+                                    <option value="Stitching">Stitching / Service</option>
+                                    <option value="Fabric">Fabric Material</option>
+                                    <option value="Ready-made">Ready-made Apparels</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="catalog-price">Standard Price (₹)</label>
+                                <input type="number" id="catalog-price" class="form-control" placeholder="E.g., 1500" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-gold" id="btn-save-catalog-item" style="margin-top: 10px;">
+                            Save Catalog Item
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-light" id="btn-cancel-catalog-edit" style="display:none;">
+                            Cancel Edit
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== 6. STORE SETTINGS ==================== -->
+        <section id="settings-tab" class="tab-content">
+            <div class="settings-grid">
+                <!-- Info Settings Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Boutique Contact Details</h3>
+                    </div>
+                    <form id="settings-form" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label for="set-store-name">Store Name</label>
+                                <input type="text" id="set-store-name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="set-store-sub">Boutique Subtitle</label>
+                                <input type="text" id="set-store-sub" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label for="set-tagline">Tagline</label>
+                                <input type="text" id="set-tagline" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-phone">Phone Number</label>
+                                <input type="text" id="set-phone" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label for="set-email">Email Address</label>
+                                <input type="email" id="set-email" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="set-instagram">Instagram Handle</label>
+                                <input type="text" id="set-instagram" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label for="set-website">Website</label>
+                                <input type="text" id="set-website" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-address">Address</label>
+                                <input type="text" id="set-address" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row" style="margin-bottom: 0;">
+                            <div class="form-group">
+                                <label for="set-currency">Currency Symbol</label>
+                                <input type="text" id="set-currency" class="form-control" required style="width: 80px;">
+                            </div>
+                            <div class="form-group">
+                                <label for="set-gst">GST / Sales Tax Rate (%)</label>
+                                <input type="number" id="set-gst" class="form-control" required style="width: 100px;">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="set-terms">Invoice Terms & Conditions (One per line)</label>
+                            <textarea id="set-terms" class="form-control" rows="4"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-gold" style="width: fit-content; align-self: flex-start;">
+                            Update Settings
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Cloud Synchronization Card -->
+                <div class="card" style="height: fit-content; margin-bottom: 20px;">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; display: inline-block; vertical-align: middle; margin-right: 6px;"><path d="M12 2v8m-9 4h18a2 2 0 0 1-2 2v3a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"></path></svg>
+                            Cloud Synchronization
+                        </h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <p style="font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.5; margin: 0;">
+                            Sync your boutique data in real-time across your phone, tablet, and laptop. Type in a shared account ID and passcode to log in.
+                        </p>
+                        
+                        <div id="sync-status-indicator" style="background: rgba(109, 57, 81, 0.05); border-left: 3px solid var(--color-primary); padding: 10px 14px; border-radius: 4px; font-size: 0.85rem; font-weight: 500;">
+                            Status: <span id="sync-status-text" style="font-weight: 700; color: var(--color-text-muted);">Offline Only (Local Storage)</span>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label for="sync-boutique-id" style="font-size: 0.8rem; font-weight: 600;">Boutique Account ID</label>
+                            <input type="text" id="sync-boutique-id" class="form-control" placeholder="e.g. sutra-suchi" style="padding: 8px 12px; font-size: 0.85rem;">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label for="sync-passcode" style="font-size: 0.8rem; font-weight: 600;">Security PIN / Passcode</label>
+                            <input type="password" id="sync-passcode" class="form-control" placeholder="e.g. 1234" style="padding: 8px 12px; font-size: 0.85rem;">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label for="sync-custom-url" style="font-size: 0.8rem; font-weight: 600;">Custom Database URL (Optional)</label>
+                            <input type="text" id="sync-custom-url" class="form-control" placeholder="e.g. https://your-db.firebaseio.com/" style="padding: 8px 12px; font-size: 0.85rem;">
+                            <small style="font-size: 0.7rem; color: var(--color-text-muted); display: block; margin-top: 4px; line-height: 1.3;">
+                                Leave blank to use the default secure server, or paste your own Google Firebase URL for 100% private data ownership.
+                            </small>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; margin-top: 5px;">
+                            <button class="btn btn-gold" id="btn-enable-sync" style="flex: 1; padding: 10px; font-size: 0.85rem;">
+                                Connect & Sync
+                            </button>
+                            <button class="btn btn-secondary btn-light" id="btn-disable-sync" style="flex: 1; padding: 10px; font-size: 0.85rem; display: none;">
+                                Disconnect Sync
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & System Maintenance Tools -->
+                <div class="card" style="height: fit-content;">
+                    <div class="card-header">
+                        <h3 class="card-title">Data Administration</h3>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 20px;">
+                        <p style="font-size: 0.9rem; color: var(--color-text-muted); line-height: 1.5;">
+                            When <strong>Cloud Sync</strong> is enabled, all billing details, client measurements, and prices are backed up automatically in real-time. In offline mode, make sure to export backups periodically to prevent data loss.
+                        </p>
+                        
+                        <div>
+                            <button class="btn btn-primary" id="btn-export-backup" style="width: 100%;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                Export Database (JSON Backup File)
+                            </button>
+                        </div>
+                        
+                        <div style="border-top: 1px dashed var(--color-bg-medium); padding-top: 20px;">
+                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--color-primary-dark); display: block; margin-bottom: 8px;">Restore Database from Backup</label>
+                            <input type="file" id="import-backup-file" accept=".json" style="display: none;">
+                            <button class="btn btn-secondary btn-light" id="btn-trigger-import" style="width: 100%;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                Upload & Restore JSON Database
+                            </button>
+                        </div>
+
+                        <div style="border-top: 1px dashed var(--color-bg-medium); padding-top: 20px;">
+                            <label style="font-size: 0.85rem; font-weight: 600; color: var(--color-danger); display: block; margin-bottom: 8px;">Dangerous Actions</label>
+                            <button class="btn btn-secondary btn-danger" id="btn-reset-db" style="width: 100%; border: 1px solid var(--color-danger); background: rgba(178,78,78,0.1); color: var(--color-danger); display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                Reset Database to Demo Defaults
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. HISTORY & REPORTS TAB ==================== -->
+        <section id="history-tab" class="tab-content">
+            <div class="dashboard-grid">
+                <!-- Left Card: Customer Outstanding Ledger -->
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <h3 class="card-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                            Outstanding Dues by Customer
+                        </h3>
+                        <input type="text" id="history-dues-search" class="form-control" placeholder="Search customer..." style="max-width: 180px; padding: 6px 12px; font-size: 0.8rem;">
+                    </div>
+                    <div class="table-container" style="max-height: 500px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Phone Number</th>
+                                    <th style="text-align: right; color: var(--color-danger);">Total Balance Due</th>
+                                    <th style="text-align: center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-dues-tbody">
+                                <!-- Grouped outstanding balances populates here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Card: Sales Report by Custom Dates -->
+                <div class="card">
+                    <div class="card-header" style="flex-direction: column; align-items: stretch; gap: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <h3 class="card-title">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                                Sales Report by Custom Dates
+                            </h3>
+                            <button class="btn btn-gold" id="btn-export-statement" style="padding: 6px 14px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px;" title="Export Sales Ledger Statement to PDF / Print">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                                Export PDF
+                            </button>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center; background: var(--color-bg-medium); padding: 10px; border-radius: var(--border-radius); border: 1px solid rgba(197, 160, 89, 0.2); flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 130px;">
+                                <label style="font-size: 0.7rem; font-weight: 600; display: block; margin-bottom: 2px;">Start Date</label>
+                                <input type="date" id="history-start-date" class="form-control" style="padding: 4px 8px; font-size: 0.8rem;">
+                            </div>
+                            <div style="flex: 1; min-width: 130px;">
+                                <label style="font-size: 0.7rem; font-weight: 600; display: block; margin-bottom: 2px;">End Date</label>
+                                <input type="date" id="history-end-date" class="form-control" style="padding: 4px 8px; font-size: 0.8rem;">
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: rgba(197, 160, 89, 0.05); border-bottom: 1px solid var(--color-bg-medium);">
+                        <div style="font-weight: 600; font-size: 0.9rem;" id="history-sales-count">Sales Count: 0</div>
+                        <div style="font-weight: 700; color: var(--color-primary); font-size: 1.1rem; border-bottom: 2px solid var(--color-gold); padding-bottom: 2px;" id="history-sales-total">Total Sales: ₹0.00</div>
+                    </div>
+                    <div class="table-container" style="max-height: 380px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bill No</th>
+                                    <th>Customer Name</th>
+                                    <th>Date</th>
+                                    <th style="text-align: right;">Bill Value</th>
+                                    <th style="text-align: right; color: var(--color-danger);">Due</th>
+                                    <th style="text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-sales-tbody">
+                                <!-- Filtered sales records populate here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== DIALOG MODALS OVERLAYS ==================== -->
+
+    <!-- MODAL 1: PREMIUM CUSTOM INVOICE PRINT PREVIEW -->
+    <div class="modal-overlay" id="modal-invoice-print">
+        <div class="modal modal-large">
+            <div class="modal-header no-print">
+                <h2>Invoice Receipt View</h2>
+                <button class="close-btn" onclick="document.getElementById('modal-invoice-print').classList.remove('active')">&times;</button>
+            </div>
+            
+            <div class="modal-body" style="padding: 0;">
+                <div class="invoice-print-container" id="printable-invoice-content">
+                    <!-- Dynamic rendering done here -->
+                </div>
+            </div>
+            
+            <div class="modal-footer no-print">
+                <button class="btn btn-secondary btn-light" onclick="document.getElementById('modal-invoice-print').classList.remove('active')">Close</button>
+                <button class="btn btn-gold" id="btn-print-action">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    Print / Save as PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 1B: PREMIUM ACCOUNT STATEMENT PRINT PREVIEW -->
+    <div class="modal-overlay" id="modal-statement-print">
+        <div class="modal modal-large">
+            <div class="modal-header no-print">
+                <h2>Boutique Statement Preview</h2>
+                <button class="close-btn" onclick="document.getElementById('modal-statement-print').classList.remove('active')">&times;</button>
+            </div>
+            
+            <div class="modal-body" style="padding: 0;">
+                <div class="invoice-print-container" id="printable-statement-content">
+                    <!-- Dynamic statement rendering done here -->
+                </div>
+            </div>
+            
+            <div class="modal-footer no-print">
+                <button class="btn btn-secondary btn-light" onclick="document.getElementById('modal-statement-print').classList.remove('active')">Close</button>
+                <button class="btn btn-gold" id="btn-print-statement-action">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    Print Statement
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL 2: DIRECTORY CUSTOMER MEASUREMENT VIEWER/EDITOR -->
+    <div class="modal-overlay" id="modal-measurement-editor">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Client Dimensions Ledger</h2>
+                <button class="close-btn" id="btn-close-measurement-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3 id="modal-measurement-customer-title" style="font-family: var(--font-header); margin-bottom: 15px; color: var(--color-primary-dark); font-size: 1.1rem;">Aaradhya Sharma</h3>
+                
+                <form id="modal-measurement-form">
+                    <input type="hidden" id="modal-meas-customer-phone">
+                    <div class="measurements-grid">
+                        <div class="measurement-input-wrapper">
+                            <label>Chest/Bust</label>
+                            <input type="number" step="0.25" id="m-meas-chest" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Waist</label>
+                            <input type="number" step="0.25" id="m-meas-waist" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Hips</label>
+                            <input type="number" step="0.25" id="m-meas-hips" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Shoulder</label>
+                            <input type="number" step="0.25" id="m-meas-shoulder" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Sleeve L.</label>
+                            <input type="number" step="0.25" id="m-meas-sleeve-length" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Sleeve Rd.</label>
+                            <input type="number" step="0.25" id="m-meas-sleeve-round" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Front Neck</label>
+                            <input type="number" step="0.25" id="m-meas-front-neck" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Back Neck</label>
+                            <input type="number" step="0.25" id="m-meas-back-neck" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Kurti Length</label>
+                            <input type="number" step="0.25" id="m-meas-len-kurti" class="form-control">
+                        </div>
+                        <div class="measurement-input-wrapper">
+                            <label>Pants Length</label>
+                            <input type="number" step="0.25" id="m-meas-len-pants" class="form-control">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-light" id="btn-close-measurement-modal-sec">Cancel</button>
+                <button class="btn btn-gold" id="btn-save-measurement-modal">Save Measurements</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL 3: CATALOG SELECTOR POPUP -->
+    <div class="modal-overlay" id="modal-catalog-selector">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Choose Service or Fabric</h2>
+                <button class="close-btn" onclick="document.getElementById('modal-catalog-selector').classList.remove('active')">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 15px; max-height: 400px; overflow-y: auto;">
+                <input type="text" id="catalog-selector-search" class="form-control" placeholder="Search catalog..." style="width: 100%; margin-bottom: 12px; padding: 8px 14px;">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalog-selector-tbody">
+                            <!-- Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+    </div>
+
+    <!-- Modal for Pending Dues Details -->
+    <div id="modal-pending-dues" class="modal-overlay">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h2>Outstanding Balances & Dues</h2>
+                <button class="close-btn" id="btn-close-dues-modal">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div class="table-container" style="max-height: 450px; overflow-y: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Bill No</th>
+                                <th>Customer Name</th>
+                                <th>Phone Number</th>
+                                <th>Expected Delivery</th>
+                                <th style="text-align: right;">Grand Total</th>
+                                <th style="text-align: right;">Advance Paid</th>
+                                <th style="text-align: right; color: var(--color-danger);">Balance Due</th>
+                                <th style="text-align: center;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="dues-modal-tbody">
+                            <!-- Populated dynamically by app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- BOOTSTRAP MODULE SCRIPTS -->
+    <script src="app.js?v=2"></script>
+
+</body>
+</html>
