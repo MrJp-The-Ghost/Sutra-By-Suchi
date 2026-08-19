@@ -399,15 +399,15 @@ main {
     height: 24px;
 }
 
-/* Two-column Dashboard Grid */
-.dashboard-grid {
+/* Two-column Dashboard & Catalog Grids */
+.dashboard-grid, .catalog-grid {
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 30px;
 }
 
 @media (max-width: 1024px) {
-    .dashboard-grid {
+    .dashboard-grid, .catalog-grid {
         grid-template-columns: 1fr;
     }
 }
